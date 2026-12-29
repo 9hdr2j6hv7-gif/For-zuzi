@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Zuzi — From Keky</title>
+  <style>
+    :root {
+      --bg: #070816;
+      --card: rgba(18, 22, 48, 0.85);
+      --accent: #ff5d8f;
+      --accent-2: #8ec5fc;
+      --text: #f7f8ff;
+      --muted: #b7bdd9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #171d45 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    #bg-stars-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) infinite ease-in-out;
+      opacity: var(--o, 0.7);
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1); opacity: var(--o, 0.7); }
+      50% { transform: scale(1.6); opacity: 0.2; }
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+    }
+    .screen {
+      display: none;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .screen.active { display: block; animation: fadeIn 0.5s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1, h2 { margin-bottom: 10px; font-weight: 700; }
+    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(8, 10, 24, 0.8);
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ff8fab);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      margin-top: 10px;
+    }
+    .err { color: #ff8fa3; font-size: 0.9rem; min-height: 22px; margin-bottom: 8px; }
+    #heart-sky {
+      position: relative;
+      width: 260px;
+      height: 240px;
+      margin: 12px auto 20px;
+    }
+    .heart-star {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffd6e7;
+      box-shadow: 0 0 12px var(--accent), 0 0 22px var(--accent-2);
+      transform: translate(-50%, -50%);
+    }
+    .envelope {
+      width: 130px;
+      height: 90px;
+      margin: 18px auto;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ff758f, #c9184a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(255, 93, 143, 0.35);
+    }
+    .letter-box {
+      text-align: right;
+      line-height: 1.9;
+      font-size: 1.02rem;
+      white-space: pre-line;
+      background: rgba(255,255,255,0.04);
+      padding: 18px;
+      border-radius: 18px;
+      margin-top: 14px;
+    }
+    .letter-box.en {
+      direction: ltr;
+      text-align: left;
+    }
+    .audio-bar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+    }
+    .audio-bar button {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 999px;
+      background: rgba(20, 24, 54, 0.85);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-stars-container"></div>
+
+  <div class="audio-bar">
+    <button id="audio-toggle" type="button">♪ Music: Off</button>
+  </div>
+
+  <audio id="bg-audio" loop preload="auto" src="https://files.catbox.moe/qugwmy.mp3"></audio>
+
+  <main class="app">
+    <!-- 1. Password Screen -->
+    <section id="screen-auth" class="screen active">
+      <h1>For Zuzi ✨</h1>
+      <p class="sub">اكتبي الباسورد عشان تفتحي السما</p>
+      <input id="pass-input" type="text" inputmode="numeric" maxlength="12" placeholder="2/1/2026" autocomplete="off" />
+      <div id="pass-err" class="err"></div>
+      <button id="unlock-btn" type="button">افتح السما</button>
+    </section>
+
+    <!-- 2. Starry Heart & Reveal -->
+    <section id="screen-sky" class="screen">
+      <h2>سما كيكي لـ Zuzi</h2>
+      <p class="sub">كل نجمة هنا بتقولك إنك أهم حاجة حصلتلي</p>
+      <div id="heart-sky"></div>
+      <div id="envelope-ar" class="envelope" title="افتحي الظرف">💌</div>
+      <div id="letter-ar" class="letter-box" style="display:none;">يا زوزي،
+أنا أحياناً بخاف أخسرك بجد لأنك أهم حد في حياتي، واللي بيخليني أتمسك بيكي أكتر إن انتي حياتي كلها و الي ملهاش معني منغيرك.
+ربنا يخليكي ليا ينور عيني و ميحرمنيش منك ابداً. بحبك يروح كيكي💋❣️
+
+From Keky to Zuzi</div>
+      <button id="to-en-btn" class="secondary" type="button" style="display:none;">Come here🤫🤗💋</button>
+    </section>
+
+    <!-- 3. Separate English Letter Screen -->
+    <section id="screen-en" class="screen">
+      <h2>A Letter for Zuzi</h2>
+      <div id="envelope-en" class="envelope" title="Open letter">🤍</div>
+      <div id="letter-en" class="letter-box en" style="display:none;">Zuzi,
+
+Every time I look at the sky, I think about how lucky I am to have you in my life. You are not just someone I love—you are the calm after every storm, the warmth in my days, and the reason my heart feels at home.
+
+Sometimes the thought of losing you scares me more than anything, Zuzi, because you mean more to me than words can hold. I want to keep choosing you, protecting your smile, and standing beside you through every season (and sleep on your shoulders off course 🤗🙄).
+
+Thank you for being my Zuzi, my favorite person, and my forever.
+
+From Keky to Zuzi</div>
+      <button id="back-ar-btn" class="secondary" type="button">العودة للرسالة العربية</button>
+    </section>
+  </main>
+
+  <script>
+    const PASS = "2/1/2026";
+    const audio = document.getElementById("bg-audio");
+    const audioBtn = document.getElementById("audio-toggle");
+
+    function updateAudioLabel() {
+      audioBtn.textContent = audio.paused ? "♪ Music: Off" : "♪ Music: On";
+    }
+
+    audioBtn.addEventListener("click", async () => {
+      try {
+        if (audio.paused) await audio.play();
+        else audio.pause();
+      } catch (_) {}
+      updateAudioLabel();
+    });
+
+    function createBackgroundStars() {
+      const wrap = document.getElementById("bg-stars-container");
+      for (let i = 0; i < 70; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        const size = (Math.random() * 2.5 + 1).toFixed(1);
+        s.style.width = size + "px";
+        s.style.height = size + "px";
+        s.style.left = (Math.random() * 100) + "%";
+        s.style.top = (Math.random() * 100) + "%";
+        s.style.setProperty("--d", (Math.random() * 3 + 2).toFixed(1) + "s");
+        s.style.setProperty("--o", (Math.random() * 0.7 + 0.25).toFixed(2));
+        wrap.appendChild(s);
+      }
+    }
+
+    function renderHeartStars() {
+      const sky = document.getElementById("heart-sky");
+      sky.innerHTML = "";
+      const points = 24;
+      for (let i = 0; i < points; i++) {
+        const t = (i / points) * Math.PI * 2;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const dot = document.createElement("div");
+        dot.className = "heart-star";
+        dot.style.left = (130 + x * 6.8) + "px";
+        dot.style.top = (118 + y * 6.8) + "px";
+        sky.appendChild(dot);
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    document.getElementById("unlock-btn").addEventListener("click", async () => {
+      const val = document.getElementById("pass-input").value.trim();
+      const err = document.getElementById("pass-err");
+      if (val !== PASS) {
+        err.textContent = "الباسورد غلط، جرّبي تاني";
+        return;
+      }
+      err.textContent = "";
+      showScreen("screen-sky");
+      renderHeartStars();
+      try { await audio.play(); } catch (_) {}
+      updateAudioLabel();
+    });
+
+    document.getElementById("envelope-ar").addEventListener("click", () => {
+      document.getElementById("letter-ar").style.display = "block";
+      document.getElementById("to-en-btn").style.display = "block";
+    });
+
+    document.getElementById("to-en-btn").addEventListener("click", () => {
+      showScreen("screen-en");
+    });
+
+    document.getElementById("envelope-en").addEventListener("click", () => {
+      document.getElementById("letter-en").style.display = "block";
+    });
+
+    document.getElementById("back-ar-btn").addEventListener("click", () => {
+      showScreen("screen-sky");
+    });
+
+    createBackgroundStars();
+  </script>
+</body>
+</html>
